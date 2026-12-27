@@ -1,7 +1,7 @@
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import TYPE_CHECKING, SupportsIndex, TypeVar, overload
+from typing import TYPE_CHECKING, Any, SupportsIndex, TypeVar, overload
 
 from typing_extensions import Self
 
@@ -12,6 +12,8 @@ T = TypeVar("T")
 
 
 if TYPE_CHECKING:
+    from _typeshed import SupportsRichComparison, SupportsRichComparisonT
+
     # These would be circular imports if not for the TYPE_CHECKING condition.
     from pyairtable.orm.fields import AnyField
     from pyairtable.orm.model import Model
@@ -69,6 +71,14 @@ class ChangeTrackingList(list[T]):
         self._on_change()
         return super().__delitem__(key)
 
+    def __iadd__(self, value: Iterable[T], /) -> Self:  # type: ignore[misc,override]
+        self._on_change()
+        return super().__iadd__(value)
+
+    def __imul__(self, value: SupportsIndex, /) -> Self:
+        self._on_change()
+        return super().__imul__(value)
+
     def append(self, object: T) -> None:
         self._on_change()
         return super().append(object)
@@ -92,6 +102,30 @@ class ChangeTrackingList(list[T]):
     def pop(self, index: SupportsIndex = -1) -> T:
         self._on_change()
         return super().pop(index)
+
+    def reverse(self) -> None:
+        self._on_change()
+        return super().reverse()
+
+    @overload
+    def sort(
+        self: "ChangeTrackingList[SupportsRichComparisonT]",
+        *,
+        key: None = None,
+        reverse: bool = False,
+    ) -> None: ...
+
+    @overload
+    def sort(
+        self,
+        *,
+        key: "Callable[[T], SupportsRichComparison]",
+        reverse: bool = False,
+    ) -> None: ...
+
+    def sort(self, *, key: Any = None, reverse: bool = False) -> None:
+        self._on_change()
+        return super().sort(key=key, reverse=reverse)
 
 
 class AttachmentsList(ChangeTrackingList[AttachmentDict | CreateAttachmentDict]):
