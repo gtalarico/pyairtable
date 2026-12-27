@@ -127,6 +127,9 @@ def test_attachment_upload__unsaved_value(mock_upload):
         (mock.call.clear(), None, []),
         (mock.call.extend([4, 5]), None, [1, 2, 3, 4, 5]),
         (mock.call.pop(), 3, [1, 2]),
+        (mock.call.reverse(), None, [3, 2, 1]),
+        (mock.call.sort(reverse=True), None, [3, 2, 1]),
+        (mock.call.sort(key=lambda n: n % 3), None, [3, 1, 2]),
     ],
 )
 def test_change_tracking_list(op, retval, new_value):
@@ -141,5 +144,26 @@ def test_change_tracking_list(op, retval, new_value):
     fn = getattr(ctl, op._mock_parent._mock_name)
     result = fn(*op.args, **op.kwargs)
     assert result == retval
+    assert ctl == new_value
+    assert instance._changed["Others"] is True
+
+
+@pytest.mark.parametrize(
+    "statement,new_value",
+    [
+        ("ctl += [4, 5]", [1, 2, 3, 4, 5]),
+        ("ctl *= 2", [1, 2, 3, 1, 2, 3]),
+    ],
+)
+def test_change_tracking_list__augmented_assignment(statement, new_value):
+    """
+    Test that ChangeTrackingList records a change when it is modified
+    by ``+=`` or ``*=`` through a variable, not through the model's attribute.
+    """
+    instance = Fake.from_record(fake_record())
+    ctl = F.ChangeTrackingList[int]([1, 2, 3], field=Fake.others, model=instance)
+    namespace = {"ctl": ctl}
+    exec(statement, {}, namespace)
+    assert namespace["ctl"] is ctl
     assert ctl == new_value
     assert instance._changed["Others"] is True

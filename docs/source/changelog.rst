@@ -9,6 +9,8 @@ Changelog
   which now requires pydantic 2.14.0 or later.
 * Fixed ``createdTime`` of fake records in :mod:`pyairtable.testing`, which was
   the local time instead of UTC.
+* Fixed :meth:`Model.save() <pyairtable.orm.Model.save>` skipping list fields that
+  were changed in place with ``sort()``, ``reverse()``, ``+=``, or ``*=``.
 
 3.5.1 (2026-11-07)
 ------------------------

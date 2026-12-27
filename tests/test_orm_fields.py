@@ -783,6 +783,10 @@ def test_link_field__load_many(requests_mock):
         "author.books.remove(author.books[0])",
         "author.books.clear()",
         "author.books.extend([book])",
+        "author.books.reverse()",
+        "author.books.sort(key=lambda book: book.id)",
+        "books = author.books; books += [book]",
+        "books = author.books; books *= 2",
     ),
 )
 def test_link_field__save(requests_mock, mutation):
