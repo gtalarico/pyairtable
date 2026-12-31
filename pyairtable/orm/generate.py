@@ -9,6 +9,7 @@ The simplest way to use this functionality is with the command line utility:
     % pyairtable base YOUR_BASE_ID orm > your_models.py
 """
 
+import keyword
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -21,7 +22,7 @@ from pyairtable.api.base import Base
 from pyairtable.api.table import Table
 from pyairtable.models import schema as S
 from pyairtable.models.schema import FieldType
-from pyairtable.orm import fields
+from pyairtable.orm import Model, fields
 
 _ANNOTATION_IMPORTS = {
     "date": "from datetime import date",
@@ -133,7 +134,8 @@ class FieldBuilder:
 
     @property
     def var_name(self) -> str:
-        return field_variable_name(self.schema.name)
+        # A name with no ASCII letters or digits leaves nothing to build on.
+        return field_variable_name(self.schema.name) or f"field_{self.schema.id}"
 
     @property
     def field_class(self) -> type[fields.AnyField]:
@@ -199,6 +201,9 @@ def field_variable_name(field_name: str) -> str:
     name = name.strip().lower().replace(" ", "_")
     name = re.sub(r"([0-9]) +([0-9])", r"\1_\2", name)
     name = re.sub(r"^([0-9])", r"_\1", name)
+    # Model rejects fields that hide its own attributes, and overwrites `meta`.
+    if keyword.iskeyword(name) or name == "meta" or name in Model.__dict__:
+        name += "_"
     return name
 
 

@@ -9,6 +9,9 @@ Changelog
   which now requires pydantic 2.14.0 or later.
 * Fixed ``createdTime`` of fake records in :mod:`pyairtable.testing`, which was
   the local time instead of UTC.
+* Fixed the ORM generator writing models that fail to import, or lose a field,
+  when a field is named after a Python keyword or a ``Model`` attribute (such as
+  ``ID``), or has no ASCII letters or digits.
 
 3.5.1 (2026-11-07)
 ------------------------
