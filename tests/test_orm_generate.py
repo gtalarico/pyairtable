@@ -32,6 +32,11 @@ def test_table_class_name(value, expected):
         ("Section 5.6", "section_5_6"),
         ("53rd Avenue", "_53rd_avenue"),
         ("(53rd Avenue)", "_53rd_avenue"),
+        ("From", "from_"),
+        ("None", "none"),
+        ("ID", "id_"),
+        ("Created Time", "created_time_"),
+        ("Meta", "meta_"),
     ],
 )
 def test_field_variable_name(value, expected):
@@ -152,6 +157,35 @@ __all__ = [
     'District',
 ]"""
     )
+
+
+def test_generate__awkward_field_names(base, sample_json, requests_mock):
+    """
+    Test that the generated module can be imported, and keeps every field,
+    when field names are not usable as Python attribute names.
+    """
+    names = ["From", "ID", "Save", "Meta", "#", "名前"]
+    base_schema = sample_json("BaseSchema")
+    table_schema = base_schema["tables"][0]
+    table_schema["fields"] = [
+        {"id": f"fld{n:014}", "name": name, "type": "singleLineText"}
+        for n, name in enumerate(names)
+    ]
+    base_schema["tables"] = [table_schema]
+    requests_mock.get(base.urls.tables, json=base_schema)
+
+    namespace = {"__name__": "generated"}
+    exec(str(generate.ModelFileBuilder(base)), namespace)
+
+    attributes = namespace["Apartment"]._attribute_descriptor_map()
+    assert {key: field.field_name for key, field in attributes.items()} == {
+        "from_": "From",
+        "id_": "ID",
+        "save_": "Save",
+        "meta_": "Meta",
+        "field_fld00000000000004": "#",
+        "field_fld00000000000005": "名前",
+    }
 
 
 @pytest.mark.parametrize(
