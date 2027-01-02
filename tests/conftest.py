@@ -6,10 +6,10 @@ from collections.abc import Callable
 from pathlib import Path
 from posixpath import join as urljoin
 from typing import Any
+from unittest.mock import Mock
 from urllib.parse import quote, urlencode
 
 import pytest
-from mock import Mock
 from requests import HTTPError
 from requests_mock import Mocker
 
