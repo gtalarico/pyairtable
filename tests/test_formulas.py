@@ -1,9 +1,9 @@
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from fractions import Fraction
+from unittest.mock import call
 
 import pytest
-from mock import call
 
 import pyairtable.exceptions
 from pyairtable import formulas as F

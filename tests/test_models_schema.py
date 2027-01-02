@@ -1,6 +1,6 @@
 from operator import attrgetter
+from unittest import mock
 
-import mock
 import pytest
 
 from pyairtable.models import schema

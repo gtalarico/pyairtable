@@ -5,8 +5,9 @@ Changelog
 3.6.0 (unreleased)
 ------------------------
 
-* Dropped support for Python 3.10 and added support for Python 3.15,
-  which now requires pydantic 2.14.0 or later.
+* Dropped support for Python 3.10.
+* Added support for Python 3.15, which now requires pydantic 2.14.0 or later.
+* Added Python 3.16 (pre-release) to the regression test suite.
 * Fixed ``createdTime`` of fake records in :mod:`pyairtable.testing`, which was
   the local time instead of UTC.
 
